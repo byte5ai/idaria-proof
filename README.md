@@ -1,12 +1,12 @@
 <div align="center">
 
-# omadia-proof
+# idaria-proof
 
 ### Make any binding action provable across trust boundaries — without anyone touching a key, a wallet, or a chain.
 
-omadia Proof embeds **[ANP](https://github.com/byte5ai/anp)** — the Agent
+idaria Proof embeds **[ANP](https://github.com/byte5ai/anp)** — the Agent
 Notarization &amp; Negotiation Protocol — into the
-**[omadia](https://github.com/byte5ai/omadia)** agentic OS. Every binding
+**[idaria](https://github.com/byte5ai/idaria)** agentic OS. Every binding
 action — a decision, an agreement, a witnessed fact — becomes a signed,
 schema-valid, hash-chained, on-chain-*anchored* receipt. The content stays
 off-chain; only a hash + status reach the ledger. DIDs, keys, signature suites,
@@ -17,10 +17,10 @@ and tamper-proof."*
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![Status: design](https://img.shields.io/badge/status-design-orange.svg)](#status--roadmap)
 [![Implements: ANP v0.3-draft](https://img.shields.io/badge/implements-ANP%20v0.3--draft-6f42c1.svg)](https://github.com/byte5ai/anp)
-[![Plugin for: omadia](https://img.shields.io/badge/plugin%20for-omadia-2496ED.svg)](https://github.com/byte5ai/omadia)
+[![Plugin for: idaria](https://img.shields.io/badge/plugin%20for-idaria-2496ED.svg)](https://github.com/byte5ai/idaria)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[**Website**](https://omadia.ai) · [**Plan**](plan.md) · [**Fact base**](research.md) · [**Issues**](https://github.com/byte5ai/omadia-proof/issues) · [**ANP spec**](https://github.com/byte5ai/anp/blob/main/SPEC.md) · [**Contributing**](CONTRIBUTING.md)
+[**Website**](https://idaria.ai) · [**Plan**](plan.md) · [**Fact base**](research.md) · [**Issues**](https://github.com/byte5ai/idaria-proof/issues) · [**ANP spec**](https://github.com/byte5ai/anp/blob/main/SPEC.md) · [**Contributing**](CONTRIBUTING.md)
 
 </div>
 
@@ -29,7 +29,7 @@ and tamper-proof."*
 > **Status — design / pre-implementation.** This repository currently holds the
 > reviewed implementation [plan](plan.md) and the verified [fact base](research.md)
 > (the plan's load-bearing assumptions checked against the real ANP spec and
-> omadia code). Package code lands per the phase plan below — **nothing here is
+> idaria code). Package code lands per the phase plan below — **nothing here is
 > runnable yet.**
 
 ## The whole user surface is four words
@@ -50,7 +50,7 @@ The technical receipt is one click away under *View details*, never pushed.
 
 ## Why it exists
 
-omadia already gives every run an audit *receipt* — but that receipt lives in
+idaria already gives every run an audit *receipt* — but that receipt lives in
 your own database, which proves to *you* what *your* system did. A Proof receipt
 is different: it proves to a **mistrustful counterparty or regulator** what was
 agreed or witnessed **across** a trust boundary — externally anchored,
@@ -58,7 +58,7 @@ unalterable by either side. Proof is the bridge from the internal log to the
 external, shared fact.
 
 ANP normally assumes every actor runs keys and wallets — the exact friction that
-sinks DLT adoption with humans. omadia already has the agent that absorbs it:
+sinks DLT adoption with humans. idaria already has the agent that absorbs it:
 Proof turns *"the human must operate a wallet"* into *"the human taps Confirm,
 the custodial layer signs."* It secures all four topologies —
 **Human→Nobody, Human→Human, Agent→Human, Agent→Agent** — with agent-to-agent
@@ -67,11 +67,11 @@ as the strategic centre.
 ## Architecture
 
 Proof is **not a monolith**. It is a small layer of capability providers plus UI
-extensions, shipped as a signed plugin bundle and installed into omadia, with a
+extensions, shipped as a signed plugin bundle and installed into idaria, with a
 single kernel-side hook for the escalation gate.
 
 ```
-  omadia UI  ──  Record · Witness · Agree · Resolve cards, confirm dialogs, proof inbox
+  idaria UI  ──  Record · Witness · Agree · Resolve cards, confirm dialogs, proof inbox
        │   proofRef (opaque) + human-readable summary — never raw crypto (Privacy Shield)
        ▼
   Orchestrator hooks  ──  native tools: proof.record / attest / agree / resolve
@@ -90,10 +90,10 @@ The full design — risks, cut lines, data model, API surface — is in
 
 ## Relationship to the family
 
-- **[omadia](https://github.com/byte5ai/omadia)** — Proof is an omadia plugin
+- **[idaria](https://github.com/byte5ai/idaria)** — Proof is an idaria plugin
   bundle. It lives 100% in this repo except one small kernel-side hook (the
   pre-dispatch escalation gate), needed only once agent-to-agent lands.
-- **[ANP](https://github.com/byte5ai/anp)** — omadia is the **first** ANP
+- **[ANP](https://github.com/byte5ai/anp)** — idaria is the **first** ANP
   implementation, so Proof effectively formalizes the per-object JSON schemas the
   spec only references today. **Every schema Proof defines or changes MUST ship
   as a PR back to `byte5ai/anp` in the same unit of work** — the RFC is
@@ -101,7 +101,7 @@ The full design — risks, cut lines, data model, API surface — is in
 
 ## Status &amp; roadmap
 
-Work is tracked as [issues](https://github.com/byte5ai/omadia-proof/issues)
+Work is tracked as [issues](https://github.com/byte5ai/idaria-proof/issues)
 across seven milestones:
 
 | Milestone | Delivers |
@@ -122,7 +122,7 @@ Stated up front, per the plan's own framing:
   eIDAS-qualified form is a separate, later integration — Proof never claims
   legal force.
 - **Custodial keys.** The "no wallet" magic means keys are held custodially in
-  omadia's vault. A deliberate custody trade-off (mandate caps bound the blast
+  idaria's vault. A deliberate custody trade-off (mandate caps bound the blast
   radius); the upgrade path to HSM / own keys is a single-package swap.
 - **Escrow inherits the chain's native crypto.** Binding signatures are
   post-quantum-capable; escrow custody is only as quantum-safe as the chain.
@@ -132,7 +132,7 @@ Stated up front, per the plan's own framing:
 | File | What |
 |---|---|
 | [`plan.md`](plan.md) | The implementation plan (Codex-reviewed) — architecture, API surface, risks, phases |
-| [`research.md`](research.md) | Verified fact base — the plan's assumptions checked against the real ANP spec + omadia code |
+| [`research.md`](research.md) | Verified fact base — the plan's assumptions checked against the real ANP spec + idaria code |
 | [`AGENTS.md`](AGENTS.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) | Engineering standards, worktree + PR workflow, schema-backflow rule |
 
 ## License
@@ -148,5 +148,5 @@ or alters an ANP object schema must open a matching PR against
 
 ## Maintainership
 
-omadia Proof is maintained by [byte5 GmbH](https://byte5.de) under the GitHub
+idaria Proof is maintained by [byte5 GmbH](https://byte5.de) under the GitHub
 organisation [`byte5ai`](https://github.com/byte5ai).

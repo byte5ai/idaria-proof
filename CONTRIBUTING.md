@@ -1,6 +1,6 @@
-# Contributing to omadia Proof
+# Contributing to idaria Proof
 
-`byte5ai/omadia-proof` is the ANP-Proof plugin bundle for omadia. Context: [plan.md](plan.md) (the Codex-reviewed implementation plan) and [research.md](research.md) (the verified fact base, A1–A8). Work is tracked as issues grouped into milestones (Stage A + Phase 0–5).
+`byte5ai/idaria-proof` is the ANP-Proof plugin bundle for idaria. Context: [plan.md](plan.md) (the Codex-reviewed implementation plan) and [research.md](research.md) (the verified fact base, A1–A8). Work is tracked as issues grouped into milestones (Stage A + Phase 0–5).
 
 ## Dev setup
 
@@ -14,7 +14,7 @@ This repo follows the byte5ai engineering standards (`.github/engineering-standa
 
 - **Never commit in the main clone — use a worktree:**
   ```bash
-  git worktree add ../omadia-proof-<feature> -b feat/<desc> main
+  git worktree add ../idaria-proof-<feature> -b feat/<desc> main
   ```
   Enforced by `.hooks/pre-commit`. After merge, clean up: `git worktree remove …` + `git branch -D …` (or `script/prune-worktrees`).
 - **Never push directly to `main`.** Feature branch + PR; CI (`ci`) must be green.
@@ -24,4 +24,4 @@ This repo follows the byte5ai engineering standards (`.github/engineering-standa
 
 ## Schema backflow (mandatory)
 
-Any change that defines or alters an ANP object/VC schema **MUST** open a matching PR against `byte5ai/anp` (Appendix A) in the same unit of work — see [plan.md §1.4](plan.md) and [#2](https://github.com/byte5ai/omadia-proof/issues/2). The RFC is canonical; on divergence, the SPEC wins.
+Any change that defines or alters an ANP object/VC schema **MUST** open a matching PR against `byte5ai/anp` (Appendix A) in the same unit of work — see [plan.md §1.4](plan.md) and [#2](https://github.com/byte5ai/idaria-proof/issues/2). The RFC is canonical; on divergence, the SPEC wins.
