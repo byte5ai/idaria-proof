@@ -1,11 +1,11 @@
-# omadia Proof — Implementation Plan
+# idaria Proof — Implementation Plan
 
-> **Working name:** `omadia Proof` · **ANP spec:** v0.3-draft · **omadia:** pre-1.0 public preview
-> **Repo:** `byte5ai/omadia-proof` (its own repo, a plugin bundle) + **one** kernel-side hook in `byte5ai/omadia` (planned; see §4 and R10).
-> **Status of this document:** plan / draft — **Codex review incorporated (2026-06-15, see §11)**. Stored as `plan.md` in `byte5ai/omadia-proof`.
+> **Working name:** `idaria Proof` · **ANP spec:** v0.3-draft · **idaria:** pre-1.0 public preview
+> **Repo:** `byte5ai/idaria-proof` (its own repo, a plugin bundle) + **one** kernel-side hook in `byte5ai/idaria` (planned; see §4 and R10).
+> **Status of this document:** plan / draft — **Codex review incorporated (2026-06-15, see §11)**. Stored as `plan.md` in `byte5ai/idaria-proof`.
 >
 > **Guiding principle 1 (UX):** the user sees *proofs*, never cryptography. ANP/DLT is the engine room, not a product feature.
-> **Guiding principle 2 (spec fidelity):** omadia is the **first** ANP implementation. The RFC stays the canonical source — not the code. Every schema Proof defines **MUST** flow back as a PR into `byte5ai/anp` (mandatory, see §1.4 and §11).
+> **Guiding principle 2 (spec fidelity):** idaria is the **first** ANP implementation. The RFC stays the canonical source — not the code. Every schema Proof defines **MUST** flow back as a PR into `byte5ai/anp` (mandatory, see §1.4 and §11).
 >
 > **Reference convention:** `ANP §X` refers to a section of the ANP specification (`SPEC.md`). A **bare** `§X` (without `ANP`) refers to a section of *this* plan. The distinction is deliberate, because ANP and this plan partly share section numbers (e.g. ANP §5.3 = mandates ≠ §5.3 = UI routes of this plan).
 
@@ -13,15 +13,15 @@
 
 ## 0. What this is about (in one paragraph)
 
-ANP is a DLT-neutral trust layer that turns every binding action into a signed, schema-valid, hash-chained, on-chain *anchored* **ANP Object** — the content stays off-chain, only a hash + status go to the chain. omadia is a self-hostable agentic OS with signed plugins, a capability registry, a vault, and an "every action leaves a receipt" philosophy. **omadia Proof** is the module that embeds ANP into omadia and capsules its entire complexity — DIDs, keys, suites, anchoring, escrow — so that a manager or employee without an IT background experiences just one thing: *"this is now bindingly recorded, verifiable, tamper-proof."*
+ANP is a DLT-neutral trust layer that turns every binding action into a signed, schema-valid, hash-chained, on-chain *anchored* **ANP Object** — the content stays off-chain, only a hash + status go to the chain. idaria is a self-hostable agentic OS with signed plugins, a capability registry, a vault, and an "every action leaves a receipt" philosophy. **idaria Proof** is the module that embeds ANP into idaria and capsules its entire complexity — DIDs, keys, suites, anchoring, escrow — so that a manager or employee without an IT background experiences just one thing: *"this is now bindingly recorded, verifiable, tamper-proof."*
 
-The central tension this plan resolves: ANP assumes every actor manages keys and operates wallets (exactly the friction that sinks DLT adoption with humans) — the ANP spec addresses this explicitly via the *symbiosis thesis* (ANP §1.4): **agents absorb the wallet/key/fee friction.** In omadia that agent is already there. Proof turns "the human must operate a wallet" into "the human taps *Confirm*, the custodial layer signs."
+The central tension this plan resolves: ANP assumes every actor manages keys and operates wallets (exactly the friction that sinks DLT adoption with humans) — the ANP spec addresses this explicitly via the *symbiosis thesis* (ANP §1.4): **agents absorb the wallet/key/fee friction.** In idaria that agent is already there. Proof turns "the human must operate a wallet" into "the human taps *Confirm*, the custodial layer signs."
 
 ---
 
 ## 1. Fact base (verified from the repos, not assumed)
 
-This section separates **fact** (read from SPEC.md / omadia code) from **inference** (my conclusion from it). Inferences are marked as such.
+This section separates **fact** (read from SPEC.md / idaria code) from **inference** (my conclusion from it). Inferences are marked as such.
 
 > **Review note (Codex):** several of the claims listed below as "fact" about the ANP spec and the omadia code are load-bearing for the whole plan but not checkable from this document alone. They are listed in §11 as **assumptions-to-verify (A1–A8)**. **As of 2026-06-15: verified against the real repos → `research.md` (6/8 confirmed; A5/A7 with a caveat).**
 
@@ -61,7 +61,7 @@ This section separates **fact** (read from SPEC.md / omadia code) from **inferen
 
 ### 1.3 The decisive inference
 
-> **Inference:** omadia's existing "receipt" (run trace) and an ANP proof are *complementary, not redundant*. The run receipt proves *to yourself* what *your* system did (local audit, single-party-trusted). An ANP proof proves *to a mistrustful counterparty or regulator* what was agreed/witnessed *between* parties across trust boundaries — externally anchored, unalterable by either side. Proof is the bridge from the *internal log* to the *external, shared fact*. Reasoning: the run receipt lives in your Postgres DB (§1.2), which ANP §1.2 explicitly classifies as untrusted single-party storage.
+> **Inference:** idaria's existing "receipt" (run trace) and an ANP proof are *complementary, not redundant*. The run receipt proves *to yourself* what *your* system did (local audit, single-party-trusted). An ANP proof proves *to a mistrustful counterparty or regulator* what was agreed/witnessed *between* parties across trust boundaries — externally anchored, unalterable by either side. Proof is the bridge from the *internal log* to the *external, shared fact*. Reasoning: the run receipt lives in your Postgres DB (§1.2), which ANP §1.2 explicitly classifies as untrusted single-party storage.
 
 ---
 
@@ -69,7 +69,7 @@ This section separates **fact** (read from SPEC.md / omadia code) from **inferen
 
 > **This requirement is non-negotiable and not a "nice-to-have".**
 
-omadia is the first implementation of ANP. The core package (`proof.objects@1`) therefore effectively defines the JSON schemas per object type that ANP §6.1 / Appendix A only references today but does not formalize. Whoever implements first *sets* the standard — intended or not.
+idaria is the first implementation of ANP. The core package (`proof.objects@1`) therefore effectively defines the JSON schemas per object type that ANP §6.1 / Appendix A only references today but does not formalize. Whoever implements first *sets* the standard — intended or not.
 
 This implies a hard rule for every agent/developer working on Proof:
 
@@ -116,7 +116,7 @@ The four words — **Record · Witness · Agree · Resolve** — are the *entire
 These follow directly from "the users are not IT experts" + ADR-0005 + Privacy Shield v4:
 
 1. **No crypto vocabulary in the UI.** Never "hash", "DID", "wallet", "anchor", "suite", "chain", "gas". Instead: *proof, identity, recorded, verifiable, receipt no.* The technical receipt is reachable via "View details", never forced.
-2. **Identity is invisible but real.** Every omadia user and every agent automatically gets a DID + keys on first contact, held in the vault (custodial). The user signs by *Confirming*, not by handling keys. (Architecture in §4; the DID method is a Stage-A decision, R12.)
+2. **Identity is invisible but real.** Every idaria user and every agent automatically gets a DID + keys on first contact, held in the vault (custodial). The user signs by *Confirming*, not by handling keys. (Architecture in §4; the DID method is a Stage-A decision, R12.)
 3. **Confirm is the only human gesture.** Exactly the two-phase pattern from ADR-0005, extended: a preview of the exact, human-readable action → one tap → done. Proof is conceptually "the first write connector that makes the action binding *between organizations*".
 4. **The anchoring step is asynchronous and quiet.** Sub-second finality (ANP §13.2) means: the user sees "✓ Recorded" almost instantly; confirmation of the chain anchoring trickles in in the background and only updates a discreet status icon (like "sent → delivered" in messengers). *Precondition: a robust async confirmation path with retry/timeout/idempotency — see R14.*
 5. **Hashes/DIDs never cross the LLM line.** Strict Privacy-Shield-v4 mandate: Proof identifiers are interned server-side; the orchestrator/LLM sees only opaque references (`proofRef`) and human-readable summaries, never raw crypto. **This has a consequence for the tool surface (§5.1):** `thread_ref`, `counterparties[]` and `evidence[]` are also *linkable identifiers / raw data* and must not cross the LLM boundary raw. The concrete dataflow per tool (what does the LLM see, what is interned server-side, which opaque IDs replace raw references) is a **mandatory Stage-A spec, R13.** (Reasoning: a hash/thread-ref in the context window is both a privacy leak via the `anchored_by` link graph ANP §6.2 and a hallucination source.)
@@ -141,7 +141,7 @@ We want to secure **Human-to-Nobody, Human-to-Human, Agent-to-Human, Agent-to-Ag
 
 A2A demands two things the other topologies don't need, which therefore are architecture drivers:
 
-- **Agent DIDs + mandates as runtime objects.** Every omadia agent that should be proof-capable needs its own DID (not the user's) and a principal-issued mandate VC with caps. The mandate is the "blast-radius bound" against hallucinating agents (ANP §7.5).
+- **Agent DIDs + mandates as runtime objects.** Every idaria agent that should be proof-capable needs its own DID (not the user's) and a principal-issued mandate VC with caps. The mandate is the "blast-radius bound" against hallucinating agents (ANP §7.5).
 - **Escalation as a kernel hook, not a plugin detail.** When an agent action reaches `escalation_threshold`, a human must *reliably* be brought into the loop — the same human-checkpoint guarantee as ADR-0005, only triggered by a mandate constraint instead of by "is a write". Proof wires this into the orchestrator dispatch (R10).
 
 ### 3.2 Correction: Agent→Human belongs in Phase 4, not Phase 3 (Codex C3)
@@ -155,19 +155,19 @@ Resolution:
 
 ---
 
-## 4. Architecture: how Proof sits in omadia
+## 4. Architecture: how Proof sits in idaria
 
-**Repo distribution (decided).** `byte5ai/omadia-proof` is the right home and stays: Proof is clean plugin territory for almost everything, and omadia distributes plugins as standalone ZIPs anyway (Teams, Telegram live outside the monorepo just the same). The whole bundle — object building, identity, signer, anchor adapter, store, native tools, UI — is built in the Proof repo and installed into omadia as a signed ZIP.
+**Repo distribution (decided).** `byte5ai/idaria-proof` is the right home and stays: Proof is clean plugin territory for almost everything, and idaria distributes plugins as standalone ZIPs anyway (Teams, Telegram live outside the monorepo just the same). The whole bundle — object building, identity, signer, anchor adapter, store, native tools, UI — is built in the Proof repo and installed into idaria as a signed ZIP.
 
-**Kernel changes — one planned, possibly two (Codex C2).** The *known* exception to pure plugin territory is the **escalation gate** (mandate threshold ⇒ human `approve`, §5.1): it must hook into the orchestrator *before* tool execution, and the plugin API exposes no plugin-extensible pre-dispatch hook today. Evidence: `harness-verifier` kept its orchestrator-binding wrapper deliberately kernel-side — "the Orchestrator class is ~1k LOC and not yet plugin-extractable". The gate has the same problem and therefore lands as **one small, targeted PR in `byte5ai/omadia` itself** — and only in Phase 4, when A2A needs it. **Conditional, not guaranteed sole:** whether **custodial-key scaling** (R11 / §7 Stage A) additionally needs a kernel-side custody service is an open Stage-A question. If it turns out the per-plugin vault secrets store does *not* carry per-user/-agent keys at the required scale, that is a **second, larger** kernel change. The earlier phrasing "the only cross-repo change of the whole project" is therefore softened to "the planned escalation-gate PR; a second custody PR is possible and is clarified in Stage A". A plugin that needs one or two targeted kernel hooks is still a plugin.
+**Kernel changes — one planned, possibly two (Codex C2).** The *known* exception to pure plugin territory is the **escalation gate** (mandate threshold ⇒ human `approve`, §5.1): it must hook into the orchestrator *before* tool execution, and the plugin API exposes no plugin-extensible pre-dispatch hook today. Evidence: `harness-verifier` kept its orchestrator-binding wrapper deliberately kernel-side — "the Orchestrator class is ~1k LOC and not yet plugin-extractable". The gate has the same problem and therefore lands as **one small, targeted PR in `byte5ai/idaria` itself** — and only in Phase 4, when A2A needs it. **Conditional, not guaranteed sole:** whether **custodial-key scaling** (R11 / §7 Stage A) additionally needs a kernel-side custody service is an open Stage-A question. If it turns out the per-plugin vault secrets store does *not* carry per-user/-agent keys at the required scale, that is a **second, larger** kernel change. The earlier phrasing "the only cross-repo change of the whole project" is therefore softened to "the planned escalation-gate PR; a second custody PR is possible and is clarified in Stage A". A plugin that needs one or two targeted kernel hooks is still a plugin.
 
-Proof is **not a monolith plugin**, but a small layer of capability providers plus UI extensions, exactly the pattern omadia already uses for `knowledgeGraph@1`, `verifier@1`, `privacy.redact@1` (ADR-0003). This keeps ANP swappable (DLT neutrality mirrored at the code level) and Proof testable.
+Proof is **not a monolith plugin**, but a small layer of capability providers plus UI extensions, exactly the pattern idaria already uses for `knowledgeGraph@1`, `verifier@1`, `privacy.redact@1` (ADR-0003). This keeps ANP swappable (DLT neutrality mirrored at the code level) and Proof testable.
 
-> **Naming note (Stage-A decision, R16 — Codex C8):** the capability IDs (`proof.objects@1`, `proof.identity@1`, …) are stable and are used throughout this plan as the primary reference. The **package prefix**, by contrast, is *open*: §1.2 reserves `harness-*` for *kernel/infra in the monorepo* — but Proof is an external plugin bundle. Before the first package, check against the `omadia-plugin-starter` template which prefix applies there for externally distributed plugins (likely `agent-*` or an own scope such as `@omadia/plugin-proof-*`). Not cosmetic: package paths, manifests and release artifacts depend on it. Set it once in Stage A before six packages carry the wrong name.
+> **Naming note (Stage-A decision, R16 — Codex C8):** the capability IDs (`proof.objects@1`, `proof.identity@1`, …) are stable and are used throughout this plan as the primary reference. The **package prefix**, by contrast, is *open*: §1.2 reserves `harness-*` for *kernel/infra in the monorepo* — but Proof is an external plugin bundle. Before the first package, check against the `idaria-plugin-starter` template which prefix applies there for externally distributed plugins (likely `agent-*` or an own scope such as `@idaria/plugin-proof-*`). Not cosmetic: package paths, manifests and release artifacts depend on it. Set it once in Stage A before six packages carry the wrong name.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│  omadia UI (web-ui / canvas)                                           │
+│  idaria UI (web-ui / canvas)                                           │
 │  "Record · Witness · Agree · Resolve" cards,                           │
 │  confirm dialogs, proof inbox, receipt detail view                     │
 │  (uiRoutes contributed by the Proof plugin)                            │
@@ -212,7 +212,7 @@ Proof is **not a monolith plugin**, but a small layer of capability providers pl
 
 ### 4.1 Why these cut lines
 
-- **`proof.anchor@1` is the DLT seam.** Just as omadia swaps `knowledge-graph-inmemory` vs. `-neon`, Proof swaps `anchor-iota` vs. a future `anchor-evm` — without core, identity or UI noticing. That is ANP's "DLT-neutral" (ANP §3.1 Goal 3) as code architecture, not just prose. **For tests:** an `anchor-mock` (in-memory ledger) makes the entire Proof logic testable without a real chain — mandatory, because otherwise there's no CI.
+- **`proof.anchor@1` is the DLT seam.** Just as idaria swaps `knowledge-graph-inmemory` vs. `-neon`, Proof swaps `anchor-iota` vs. a future `anchor-evm` — without core, identity or UI noticing. That is ANP's "DLT-neutral" (ANP §3.1 Goal 3) as code architecture, not just prose. **For tests:** an `anchor-mock` (in-memory ledger) makes the entire Proof logic testable without a real chain — mandatory, because otherwise there's no CI.
 - **`proof.identity@1` is the crypto capsule.** Here — and only here — the "no wallet" magic becomes real: custodial keys in the vault, signing as a service, the mandate as an issuable/checkable VC. If an enterprise later wants *its own* keys (HSM, eIDAS-QES), only this package is replaced.
 - **`proof.objects@1` is pure, deterministic logic.** No I/O, no chain. This isolates the trickiest correctness requirement (JCS canonicalization, deterministic proof assembly ANP §6.3 — "every party assembles a byte-identical anchored form") for unit testing against the spec examples.
 
@@ -300,7 +300,7 @@ interface ProofStoreService {
 - `/proof` — **proof inbox**: all of the user's actions, filtered by status (recorded / waiting on counterparty / waiting on me / in resolution / closed). No crypto visible.
 - `/proof/:ref` — **receipt detail view**: human-readable summary at the top; "View technical receipt" as an expandable section (here — and only here — hash/DID/anchor become visible to auditors, read-only).
 - **Confirm dialog** (canvas component, no own path): preview of the exact action, one confirm button. The human signature moment.
-- **Verify-link** (Phase 2/3, read-only, permissionless): an externally shareable, omadia-independent verification page for a receipt. What it exposes, how it is authorized/redacted, and how it behaves for an unavailable object is part of the DA/verify-link specification (R9).
+- **Verify-link** (Phase 2/3, read-only, permissionless): an externally shareable, idaria-independent verification page for a receipt. What it exposes, how it is authorized/redacted, and how it behaves for an unavailable object is part of the DA/verify-link specification (R9).
 
 ---
 
@@ -313,12 +313,12 @@ No plan without the risks that can topple it. R1–R8 as originally; R9–R18 ad
 | R1 | **Custodial keys = single point of compromise.** If the vault falls, an attacker can sign in the name of *all* users/agents. That is the price of "no wallet". | **High** | The vault is already AES-256-GCM + mandatory `VAULT_KEY`. Additionally: per-subject key derivation, mandate caps bound the blast radius per agent (ANP §7.5), escalation for high-value actions. Upgrade path to HSM/own keys by replacing only `proof.identity@1`. **Document clearly** (ADR-0001) that this is a deliberate custody decision. Operational key lifecycle separately: R11. |
 | R2 | **Legal force is overestimated.** Users might believe a Proof replaces a notary. It doesn't (ANP §16.5, ANP §3.2). | **High** | UX law 6: explicit, honest framing in the UI for every high-value/form-requiring action. Proof positions itself as a *technical* proof, not a legal form. In the UI never say "legally binding"; "binding" = technically binding per ANP. |
 | R3 | **Privacy leak via the on-chain link graph.** `anchored_by` DID + `thread_ref` create a permanent, un-erasable "who-with-whom-when" graph on a public chain (ANP §6.2 m6). | **Medium-high** | Pairwise DIDs per relationship/thread where a natural person is identifiable (ANP §12 makes this mandatory — A2). `proof.identity@1` generates these automatically — the user notices nothing. Aggravated by the GDPR tension: R13b. |
-| R4 | **Counterparty adoption.** Every action with a counterparty needs *both* sides on ANP/omadia (ANP "shared adoption costs"). | **Medium-high** | Human-to-Nobody (self-notarization) has **no** counterparty and is therefore the adoption opener: immediate solo value with no network effect. Hence Phase 1 (§7). For counterparties without omadia: the "verify-link" (read-only verification in the browser, permissionless ANP §2.2) — verify, not co-sign (see Phase 3 scope boundary). |
+| R4 | **Counterparty adoption.** Every action with a counterparty needs *both* sides on ANP/idaria (ANP "shared adoption costs"). | **Medium-high** | Human-to-Nobody (self-notarization) has **no** counterparty and is therefore the adoption opener: immediate solo value with no network effect. Hence Phase 1 (§7). For counterparties without idaria: the "verify-link" (read-only verification in the browser, permissionless ANP §2.2) — verify, not co-sign (see Phase 3 scope boundary). |
 | R5 | **Escrow custody inherits native chain crypto (not PQC).** A quantum attacker on the chain account could move escrow funds even though the binding signatures stay PQC-safe (ANP §6.5 "honest limitation"). | **Medium** (escrow-bearing threads only) | Bound escrow amounts + dispute windows; prefer a chain with a credible PQC migration path; disclose as a long-term risk. Most Proof actions (Record/Attest) carry *no* escrow and are unaffected. |
 | R6 | **JCS canonicalization bugs ⇒ signatures don't verify across parties.** If two implementations don't canonicalize byte-identically, multi-party co-signing is dead. | **Medium** | `proof.objects@1` as pure logic unit-tested against the SPEC examples; conformance test vectors from Appendix A (A1). CI gate. |
 | R7 | **ANP is v0.3-draft with open questions (ANP §16).** The spec may change before v1.0. | **Low-medium** | `proof.objects@1` pins `anp_version`. Proof modules version along. Operationalize a migration/versioning policy: R14b. Open-question areas (trust-list governance, arbiter-pool bootstrap) only go productive in later phases. |
 | R8 | **Name collision `verifier@1`.** Already exists as the LLM claim verifier. | **Low** | Proof uses the `proof.*` namespace throughout. No capability is named `verify`/`verifier`. (Package prefix separately: R16.) |
-| **R9** | **External verifiability without a data-availability surface** (Codex C4). A chain hash alone is not enough to independently check a receipt if the full off-chain object can't be retrieved — the "survives omadia" / verify-link promises (Phase 2/3) need a DA layer. | **Medium-high** | DA locator + a public retrieval/verify-link surface as an **explicit Phase-2 precondition** before "survives omadia" is claimed. Specify: what the link shows, authorization, redaction, locator behavior, semantics for an unavailable object. |
+| **R9** | **External verifiability without a data-availability surface** (Codex C4). A chain hash alone is not enough to independently check a receipt if the full off-chain object can't be retrieved — the "survives idaria" / verify-link promises (Phase 2/3) need a DA layer. | **Medium-high** | DA locator + a public retrieval/verify-link surface as an **explicit Phase-2 precondition** before "survives idaria" is claimed. Specify: what the link shows, authorization, redaction, locator behavior, semantics for an unavailable object. |
 | **R10** | **Kernel escalation gate** (Codex C2/C3). A pre-dispatch hook in the ~1k-LOC orchestrator; the only *planned* kernel change. | **Medium** | Design as a generic pre-dispatch policy hook in the kernel (not proof-wired), Phase 4. Contract + tests before the PR; confirm the `harness-verifier` precedent (A6). |
 | **R11** | **Custodial-key scaling & lifecycle** (Codex C2 + IMPORTANT). Does the per-plugin vault carry per-user/-agent keys at the required scale? Backup/restore, compromised-key revocation, rotation, recovery, operator runbooks are missing. | **High** | Stage-A verification against the real vault state (A7); possibly a kernel-side custody service (second kernel change, §4). Lifecycle runbook as its own cross-cutting work item. |
 | **R12** | **DID method + resolver unresolved** (Codex C6). Determines whether identity needs a ledger lookup (`did:iota`/`did:ethr`) or is locally/custodially resolvable (`did:key`/`did:web`); must match the anchor profile; **hard to reverse** because DIDs sit in every anchored object. | **High** | Blocking Stage-A decision *before* `proof.identity@1`: method, resolver, rotation, pairwise mapping, migration. My take: `did:key` (custodial, no lookup) or `did:web` under the instance domain; `did:iota` only if the reference profile suggests it. |
@@ -370,21 +370,21 @@ The sequence follows two principles: **(a) earliest solo value with no network e
 ### Phase 2 — real anchoring + "Witness"
 **Use case:** US-6-like — an action/audit result is witnessed and survives the system that produced it.
 **Packages:** `proof.anchor-iota@1` productive (IOTA-Rebased profile ANP §13.2) incl. an **async anchor worker (retry/idempotency/timeout, R14)**, `proof.attest` (standalone attestation, `observed`/`relayed`), an async confirmation state in the UI (law 4), status snapshots (`proof_status_snapshots`), the **DA locator + verify-link foundation (R9)**, timestamp handling (R18).
-**Precondition (Codex C4):** the "survives omadia" claim only holds once the DA/verify-link surface stands — it is part of this phase, not an assumption.
-**Done:** "Witness" works end-to-end against a real chain; the confirmation state trickles in quietly; verification does not depend on omadia's continued existence (proven via DA + verify-link); the ANP PR for `attest` is open.
+**Precondition (Codex C4):** the "survives idaria" claim only holds once the DA/verify-link surface stands — it is part of this phase, not an assumption.
+**Done:** "Witness" works end-to-end against a real chain; the confirmation state trickles in quietly; verification does not depend on idaria's continued existence (proven via DA + verify-link); the ANP PR for `attest` is open.
 
 ### Phase 3 — two parties (Human-to-Human; agent drafts, human signs)
 **Use case:** a meeting record with binding force (H2H); an agent *produces the content* of a proposal, the human signs it as principal.
-**Packages:** co-signing flow productive (`proof.record` with N parties, detached signatures ANP §6.3), `proof.agree` (offer/accept, **no escrow yet**), a confirm dialog for the counterparty, a "verify-link" for counterparties without omadia (read-only, permissionless, on the R9 foundation).
-**Scope boundary (important, otherwise wrong expectations):** a *binding* two-party agreement requires an anchored signature (`accept`) from **every** party (ANP §7.4, m10). So both sides must be ANP-capable. The "verify-link" lets a non-omadia counterparty **verify** an action, not **co-sign** it. Binding H2H actions with a party *without* an ANP stack are **not** possible in v1 (only record one-sided + send a link to verify). A browser-based lightweight signature for external counterparties (custodial guest DID) is a conceivable later feature, not v1 scope.
+**Packages:** co-signing flow productive (`proof.record` with N parties, detached signatures ANP §6.3), `proof.agree` (offer/accept, **no escrow yet**), a confirm dialog for the counterparty, a "verify-link" for counterparties without idaria (read-only, permissionless, on the R9 foundation).
+**Scope boundary (important, otherwise wrong expectations):** a *binding* two-party agreement requires an anchored signature (`accept`) from **every** party (ANP §7.4, m10). So both sides must be ANP-capable. The "verify-link" lets a non-idaria counterparty **verify** an action, not **co-sign** it. Binding H2H actions with a party *without* an ANP stack are **not** possible in v1 (only record one-sided + send a link to verify). A browser-based lightweight signature for external counterparties (custodial guest DID) is a conceivable later feature, not v1 scope.
 **Delimitation (Codex C3):** *binding* Agent→Human (agent signs under mandate) is **not** in this phase — it needs mandate + gate and lives in Phase 4 (§3.2). In Phase 3 an agent may only *draft*; the only binding signature is the human's.
-**Done:** two *omadia-/ANP-capable* parties record an arrangement byte-identically co-signed; an agent can present proposal content to a human for signature as principal; ANP PRs for `offer`/`counter_offer`/`accept` open.
+**Done:** two *idaria-/ANP-capable* parties record an arrangement byte-identically co-signed; an agent can present proposal content to a human for signature as principal; ANP PRs for `offer`/`counter_offer`/`accept` open.
 
 ### Phase 4 — Agent-to-Agent (+ binding Agent-to-Human) · *the strategic centre*
 **Use case:** the favorite — AI-agent tasking with an audit trail; two agents close end-to-end; plus binding Agent→Human (pulled here from Phase 3, §3.2).
 **Packages (Proof repo):** `proof.identity@1` extended with **agent DIDs + mandate issuance** (`issueMandate`, `checkAuthority`), **status-list hosting + mandate revocation lifecycle** (Codex IMPORTANT), SD-JWT disclosure for mandates (ANP §6.6, against cap leak ANP §5.3), **aggregate-cap enforcement**, a mandate management UI (the principal sets caps — "what may this agent sign without asking?").
-**Kernel PR (`byte5ai/omadia`, R10):** the **escalation gate** as a small kernel-side, ideally *generic* pre-dispatch policy hook that checks the mandate at dispatch time and pauses tool execution on threshold exceedance until a human `approve` exists. Must go in the kernel because it hooks in *before* tool execution and the plugin API exposes no pre-dispatch hook (§4, verifier precedent A6). Contract + tests before the PR.
-**Done:** two omadia agents of different parties close autonomously within their mandates; a binding Agent→Human runs via mandate + `approve`; an over-threshold action escalates reliably to a human; mandates are revocable (status list); the whole action is traceable as an audit trail; ANP PRs for `approve` + mandate VC open.
+**Kernel PR (`byte5ai/idaria`, R10):** the **escalation gate** as a small kernel-side, ideally *generic* pre-dispatch policy hook that checks the mandate at dispatch time and pauses tool execution on threshold exceedance until a human `approve` exists. Must go in the kernel because it hooks in *before* tool execution and the plugin API exposes no pre-dispatch hook (§4, verifier precedent A6). Contract + tests before the PR.
+**Done:** two idaria agents of different parties close autonomously within their mandates; a binding Agent→Human runs via mandate + `approve`; an over-threshold action escalates reliably to a human; mandates are revocable (status list); the whole action is traceable as an audit trail; ANP PRs for `approve` + mandate VC open.
 
 ### Phase 5 — "Resolve" + settlement (escrow & dispute)
 **Use case:** US-1/US-5 — value actions with escrow and the dispute no platform owns.
@@ -412,21 +412,21 @@ The sequence follows two principles: **(a) earliest solo value with no network e
 - **No token.** Settlement uses the native chain asset/stablecoin (ANP §3.2). Proof never introduces its own currency.
 - **No multi-tier appeals, no VRF witness pools, no reputation registry** — all defined in ANP, but late/optional profiles. Only once the base holds.
 - **No legal form (eIDAS-QES, notariat).** Deliberately outside. Proof is the technical proof; the legal form is a separate, later integration point (a swappable `proof.identity@1` with a QES backend would be the route).
-- **No browser-based guest signature** for non-omadia counterparties (verify-link/verify only). Conceivable later, not v1.
+- **No browser-based guest signature** for non-idaria counterparties (verify-link/verify only). Conceivable later, not v1.
 
 ---
 
 ## 9. Immediate next steps (concrete)
 
-1. **Structure the Proof repo:** in `byte5ai/omadia-proof` store this document as `plan.md`, plus `data-model.md` (expand section 4.2 once the store mechanism is decided — Stage A), `research.md` (ANP spec excerpts + A1–A8 verification), `tasks.md`.
+1. **Structure the Proof repo:** in `byte5ai/idaria-proof` store this document as `plan.md`, plus `data-model.md` (expand section 4.2 once the store mechanism is decided — Stage A), `research.md` (ANP spec excerpts + A1–A8 verification), `tasks.md`.
 2. **Start Stage A** (§7): write the five ADRs, finalize the schema matrix, verify A1–A8. **No package code before Stage A is Done.**
-3. **Clarify the schema source, then build:** since omadia is the first ANP implementation, `proof.objects@1` defines the object schemas — **with a simultaneous PR against `byte5ai/anp` Appendix A** (§1.4) per the matrix. Spec test vectors from Appendix A as fixtures where they exist; where not, they are produced here *and* played back into the RFC.
+3. **Clarify the schema source, then build:** since idaria is the first ANP implementation, `proof.objects@1` defines the object schemas — **with a simultaneous PR against `byte5ai/anp` Appendix A** (§1.4) per the matrix. Spec test vectors from Appendix A as fixtures where they exist; where not, they are produced here *and* played back into the RFC.
 
 ---
 
 ## 10. Decision points → moved into Stage A
 
-> The originally open schema question is answered (§1.4: omadia defines the schemas and plays them back mandatorily). The topics carried in the first version as "three open points" (object-store mechanism, custodial-key scaling, DID method) are **no longer** just prose, but **blocking Stage-A gates** (R15, R11, R12) with mandatory ADRs. The Codex review additionally identified naming (R16) and the Privacy-Shield dataflow (R13) as decision-blocking. They all live in Stage A now (§7).
+> The originally open schema question is answered (§1.4: idaria defines the schemas and plays them back mandatorily). The topics carried in the first version as "three open points" (object-store mechanism, custodial-key scaling, DID method) are **no longer** just prose, but **blocking Stage-A gates** (R15, R11, R12) with mandatory ADRs. The Codex review additionally identified naming (R16) and the Privacy-Shield dataflow (R13) as decision-blocking. They all live in Stage A now (§7).
 
 *(Note: the earlier inconsistency "§9.4 says two, §10 lists three" is resolved by this move.)*
 
