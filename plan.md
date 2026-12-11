@@ -49,7 +49,7 @@ This section separates **fact** (read from SPEC.md / idaria code) from **inferen
 
 | Concept | Fact from the repo |
 |---|---|
-| **Stack** | TypeScript monorepo. `middleware/` (Node + Postgres/pgvector), `web-ui/` (Next.js admin UI), separately distributed plugin ZIPs. |
+| **Stack** | TypeScript monorepo. `middleware/` (Node + Postgres/pgvector), `web-ui/` (idaria Admin, Next.js), separately distributed plugin ZIPs. |
 | **Plugin model** | Everything is a plugin behind `@omadia/plugin-api`. Plugins = **signed ZIPs** (ADR-0001), `node_modules` baked in, no npm runtime trust. |
 | **Capability registry** | Versioned capabilities `"<name>@<major>"`. A provider declares `provides: ["x@1"]` in its manifest, calls `ctx.services.provide("x", impl)`, a consumer calls `ctx.services.get("x")`. ADR-0003. Decoupled: `requires` matches *any* provider of the same name/major. |
 | **Package naming** | Kernel/infra: `harness-*`. Feature plugins: `agent-*` / `harness-plugin-*`. (Already taken: `verifier@1` = the fact check, **not** ANP — avoid the name collision.) **→ Consequence for Proof: the package prefix is an open naming decision, see Stage A / R16.** |
