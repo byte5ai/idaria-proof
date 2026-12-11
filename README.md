@@ -74,8 +74,8 @@ single kernel-side hook for the escalation gate.
   idaria UI  ──  Record · Witness · Agree · Resolve cards, confirm dialogs, proof inbox
        │   proofRef (opaque) + human-readable summary — never raw crypto (Privacy Shield)
        ▼
-  Orchestrator hooks  ──  native tools: proof.record / attest / agree / resolve
-       │                  + escalation gate: mandate threshold ⇒ human approve   ← one kernel PR
+  Agent runtime hooks  ──  native tools: proof.record / attest / agree / resolve
+       │                   + escalation gate: mandate threshold ⇒ human approve   ← one kernel PR
        ▼
   Proof capability layer  (signed plugin bundle)
     proof.objects    ANP object build · JCS canonicalization · schema · hash chain   (pure logic)
