@@ -67,7 +67,7 @@
 
 ## A6 — No pre-dispatch hook; verifier precedent (✅ confirmed)
 
-- **Hook points are post-hoc.** `turnHooks.ts:20–27` defines exactly four `TurnHookPoint`: `onBeforeTurn` (before the first LLM inference, **not** before dispatch), `onAfterToolCall`, `onAfterTurn`, `onVerifierBlocked` — **none pre-dispatch**.
+- **Hook points are post-hoc.** `turnHooks.ts:20–27` defines exactly four `TurnHookPoint`: `onBeforeTurn` (before the first model inference, **not** before dispatch), `onAfterToolCall`, `onAfterTurn`, `onVerifierBlocked` — **none pre-dispatch**.
 - **Dispatch is kernel-only.** `orchestrator.ts:3038–3100` (`dispatchTool`) branches straight into Privacy Shield → helper → `dispatchToolInner` — no plugin-registerable hook before it.
 - **Verifier precedent, verbatim.** `harness-verifier/src/plugin.ts:17–48`: *"the Orchestrator class itself is ~1k LOC and not yet plugin-extractable … we keep the wrapper kernel-side."* The gating `VerifierService` lives kernel-side in `harness-orchestrator/src/verifierService.ts` and checks **after** the turn (post-answer), not pre-dispatch.
 - **Correction (fact):** the actual `orchestrator.ts` is **3,691 lines** (not ~1k — the comment is stale); the "not plugin-extractable" rationale therefore holds *more* strongly.
@@ -87,7 +87,7 @@
 - **Signing:** `harness-plugin-office/src/signing.ts:1–60` (HMAC-SHA256, timing-safe). **ZIP guardrails:** `src/plugins/zipExtractor.ts:20–60` (extension allowlist, entry/byte limits, symlink/path-escape protection).
 - **`provides`/`requires` + `@major`:** `pluginContext.ts:243–296` (`CapabilityRef {name, major}`, `parseCapabilityRef`); real manifests: `harness-plugin-web-search/manifest.yaml:165` (`provides: ["webSearch@1"]`). Resolver: `src/plugins/capabilityResolver.ts`.
 - **Services:** `pluginContext.ts:314–338` (`get`/`provide`/`replace`). **uiRoutes:** `pluginContext.ts:504–526` (kernel injects `pluginId`). **Tools:** `pluginContext.ts:444–479` (`tools.register(spec, handler)`).
-- **Privacy Shield v4:** `privacyReceipt.ts:99–116` (`datasetId` + `digestText`, the LLM never sees raw values); `harness-plugin-privacy-guard/src/service.ts:149–177` (`internAndCount`, raw rows stay server-side).
+- **Privacy Shield v4:** `privacyReceipt.ts:99–116` (`datasetId` + `digestText`, the model never sees raw values); `harness-plugin-privacy-guard/src/service.ts:149–177` (`internAndCount`, raw rows stay server-side).
 - → confirms plan.md §1.2/§2.1.5/§4. Proof can follow this pattern.
 
 > **Naming finding (for R16/ADR-0003, fact):** external/feature plugins are named `@omadia/plugin-<domain>` in the monorepo (e.g. `@omadia/plugin-web-search`, `@omadia/plugin-office`); infra/harness `@omadia/harness-<subsystem>`; reference agents `@omadia/agent-*`. All `"private": true` (no npm publish). → concrete data for ADR-0003: the plan's hypothesis `@byte5/proof-*` is **not** the house convention; `@omadia/plugin-proof-*` is closer. Decision in ADR-0003.
