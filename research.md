@@ -2,7 +2,7 @@
 
 > **Purpose:** Stage-A artifact (plan.md §7 Stage A, §11). The plan marks eight load-bearing claims about `byte5ai/anp` (SPEC.md) and `byte5ai/omadia` (code) as **"not checkable from the plan alone"** (A1–A8). The Codex review could not read these repos. This document checks them against the real sources.
 >
-> **Method:** `byte5ai/anp` @ `main` (SPEC.md, 1033 lines) read directly; `byte5ai/omadia` @ `main` (TS monorepo) via three targeted code investigations. Each claim grounded in file:line or `SPEC §`. **Fact** (evidenced from source) separated from **inference** (my conclusion). Evidence read 2026-06-15.
+> **Method:** `byte5ai/anp` @ `main` (SPEC.md, 1033 lines) read directly; `byte5ai/omadia` @ `main` (TS monorepo) via three targeted code investigations. Each claim grounded in file:line or `SPEC §`. **Fact** (evidenced from source) separated from **inference** (my conclusion). Evidence read 2026-06-15. File and package paths are from that snapshot; the kernel renamed several later (e.g. `harness-orchestrator` → `harness-agent-runtime`, `harness-plugin-privacy-guard` → `harness-plugin-privacy-shield`, `harness-verifier` → `harness-fact-check`).
 >
 > **Source commits:** anp `main` (pushed 2026-06-15T16:38Z) · omadia `main` (pushed 2026-06-15T18:49Z). SPEC author per line 1031: "Christian (byte5 GmbH)" — the RFC belongs to byte5 (relevant for §1.4).
 
@@ -17,7 +17,7 @@
 | A5 | `knowledgeGraph@1` fits persistence/ACL/retrieval/**encrypted-at-rest** | ⚠️ **partial — encryption-at-rest missing** | KG migrations, `inMemoryKnowledgeGraph.ts` |
 | A6 | No plugin-extensible pre-dispatch hook; verifier precedent | ✅ **confirmed** | `turnHooks.ts`, `orchestrator.ts`, `harness-verifier/plugin.ts` |
 | A7 | Vault scales for per-user/-agent custodial keys | ⚠️ **unconfirmed — designed for O(100) agents** | `fileVault.ts`, `vault.ts` |
-| A8 | Plugin signing/packaging/`provides`/`requires`/`uiRoutes`/tools/Privacy-Shield as described | ✅ **confirmed** | plugin-api, `privacyReceipt.ts`, `harness-plugin-privacy-guard` |
+| A8 | Plugin signing/packaging/`provides`/`requires`/`uiRoutes`/tools/Privacy Shield as described | ✅ **confirmed** | plugin-api, `privacyReceipt.ts`, `harness-plugin-privacy-guard` |
 
 **Bottom line:** 6 confirmed, 2 with a substantial caveat (A5, A7). Both caveats **strengthen** the plan (R15 store decision, R11 custody scale) rather than breaking it — they make the respective Stage-A gates more urgent and more concrete. Plus four new findings below.
 
@@ -68,7 +68,7 @@
 ## A6 — No pre-dispatch hook; verifier precedent (✅ confirmed)
 
 - **Hook points are post-hoc.** `turnHooks.ts:20–27` defines exactly four `TurnHookPoint`: `onBeforeTurn` (before the first LLM inference, **not** before dispatch), `onAfterToolCall`, `onAfterTurn`, `onVerifierBlocked` — **none pre-dispatch**.
-- **Dispatch is kernel-only.** `orchestrator.ts:3038–3100` (`dispatchTool`) branches straight into Privacy-Shield → sub-agent → `dispatchToolInner` — no plugin-registerable hook before it.
+- **Dispatch is kernel-only.** `orchestrator.ts:3038–3100` (`dispatchTool`) branches straight into Privacy Shield → helper → `dispatchToolInner` — no plugin-registerable hook before it.
 - **Verifier precedent, verbatim.** `harness-verifier/src/plugin.ts:17–48`: *"the Orchestrator class itself is ~1k LOC and not yet plugin-extractable … we keep the wrapper kernel-side."* The gating `VerifierService` lives kernel-side in `harness-orchestrator/src/verifierService.ts` and checks **after** the turn (post-answer), not pre-dispatch.
 - **Correction (fact):** the actual `orchestrator.ts` is **3,691 lines** (not ~1k — the comment is stale); the "not plugin-extractable" rationale therefore holds *more* strongly.
 - → plan.md R10 (escalation gate as a kernel-side pre-dispatch PR) is the only architecturally clean option. ADR-0005 (two-phase write) is app-level, not a kernel dispatch gate — confirming the gate genuinely has to be new kernel code.
